@@ -24,11 +24,13 @@ export interface Settings {
 }
 
 export const TYPE_META: Record<TaskType, { label: string; color: string; icon: string }> = {
-  bug: { label: 'Bug', color: 'text-type-bug', icon: 'Bug' },
+  bug: { label: 'Service Request', color: 'text-type-bug', icon: 'LifeBuoy' },
   incident: { label: 'Incident', color: 'text-type-incident', icon: 'Siren' },
-  feature: { label: 'Feature', color: 'text-type-feature', icon: 'Sparkles' },
+  feature: { label: 'New Feature', color: 'text-type-feature', icon: 'Sparkles' },
   maintenance: { label: 'Maintenance', color: 'text-type-maintenance', icon: 'Wrench' },
 };
+
+export const TYPE_ORDER: TaskType[] = ['incident', 'bug', 'feature', 'maintenance'];
 
 export const PRIORITY_META: Record<Priority, { label: string; color: string }> = {
   p0: { label: 'P0 · Critical', color: 'text-priority-p0' },

@@ -1,5 +1,6 @@
-import { motion } from 'framer-motion';
-import { List, LayoutGrid, BarChart3, Flame, Keyboard, Command } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { List, LayoutGrid, BarChart3, Flame, Keyboard, Command, Sparkles } from 'lucide-react';
+import { toast } from 'sonner';
 import { useStore } from '../store/useStore';
 import clsx from 'clsx';
 
@@ -44,6 +45,8 @@ export function Sidebar() {
   const setPalette = useStore((s) => s.setPaletteOpen);
   const setShortcuts = useStore((s) => s.setShortcutsOpen);
   const streak = useStore((s) => s.settings.streak);
+  const hasDemoTasks = useStore((s) => s.tasks.some((t) => t.id.startsWith('seed-')));
+  const clearDemoTasks = useStore((s) => s.clearDemoTasks);
 
   return (
     <aside className="w-[220px] shrink-0 h-full bg-bg-surface/60 border-r border-border-subtle flex flex-col backdrop-blur-xl">
@@ -93,6 +96,26 @@ export function Sidebar() {
             <div className="text-[10px] text-text-muted">Keep it going.</div>
           </div>
         </motion.div>
+
+        <AnimatePresence>
+          {hasDemoTasks && (
+            <motion.button
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => {
+                const removed = clearDemoTasks();
+                toast.success(`Cleared ${removed} sample task${removed === 1 ? '' : 's'}`);
+              }}
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-text-muted hover:bg-bg-hover hover:text-text-secondary transition-all overflow-hidden"
+            >
+              <Sparkles size={13} />
+              <span className="flex-1 text-left">Clear sample data</span>
+            </motion.button>
+          )}
+        </AnimatePresence>
+
         <button
           onClick={() => setShortcuts(true)}
           className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-text-muted hover:bg-bg-hover hover:text-text-secondary transition-all"

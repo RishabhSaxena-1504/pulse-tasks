@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Bug, Siren, Sparkles, Wrench, Trash2, Focus, Calendar } from 'lucide-react';
+import { LifeBuoy, Siren, Sparkles, Wrench, Trash2, Focus, Calendar } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 import clsx from 'clsx';
@@ -7,7 +7,7 @@ import type { Task } from '../lib/types';
 import { PRIORITY_META } from '../lib/types';
 import { useStore } from '../store/useStore';
 
-const TYPE_ICON = { bug: Bug, incident: Siren, feature: Sparkles, maintenance: Wrench } as const;
+const TYPE_ICON = { bug: LifeBuoy, incident: Siren, feature: Sparkles, maintenance: Wrench } as const;
 
 function fireConfetti() {
   confetti({

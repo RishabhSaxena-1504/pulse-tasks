@@ -4,9 +4,9 @@ import type { Priority, TaskType } from '../lib/types';
 
 const TYPES: { value: TaskType | 'all'; label: string }[] = [
   { value: 'all', label: 'All types' },
-  { value: 'bug', label: 'Bug' },
   { value: 'incident', label: 'Incident' },
-  { value: 'feature', label: 'Feature' },
+  { value: 'bug', label: 'Service Request' },
+  { value: 'feature', label: 'New Feature' },
   { value: 'maintenance', label: 'Maintenance' },
 ];
 const PRIORITIES: { value: Priority | 'all'; label: string }[] = [

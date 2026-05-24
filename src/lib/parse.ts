@@ -17,18 +17,28 @@ const PRIORITY_TOKENS: Record<string, Priority> = {
 };
 
 const TYPE_KEYWORDS: Record<string, TaskType> = {
+  // Service Request (bug-id kept internally for color/data compatibility)
+  request: 'bug',
+  service: 'bug',
+  help: 'bug',
+  ticket: 'bug',
   bug: 'bug',
   fix: 'bug',
+  // Incident
   incident: 'incident',
   sev: 'incident',
   outage: 'incident',
+  // New Feature
+  new: 'feature',
   feature: 'feature',
   feat: 'feature',
   build: 'feature',
+  // Maintenance
   maintenance: 'maintenance',
   patch: 'maintenance',
   upgrade: 'maintenance',
   rotate: 'maintenance',
+  update: 'maintenance',
 };
 
 export function parseInput(raw: string): ParsedTask {

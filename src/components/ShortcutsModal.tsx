@@ -30,10 +30,10 @@ const GROUPS = [
 ];
 
 const SYNTAX = [
-  { token: 'bug / fix / incident / outage / feature / patch / upgrade / rotate', meaning: 'Task type (first word). Defaults to Feature.' },
-  { token: '!  !!  !!!  !!!!', meaning: 'Priority. ! = P3 (low), !! = P2 (medium), !!! = P1 (high), !!!! = P0 (critical).' },
-  { token: 'tomorrow · next Monday · Friday 5pm', meaning: 'Due date. Any natural English date.' },
-  { token: '#tag', meaning: 'Tags. Use as many as you want.' },
+  { token: 'request / incident / new / patch', meaning: 'Task type, if you want to set it by typing instead of clicking. (First word only.) Or just use the Type dropdown below the input.' },
+  { token: '!  !!  !!!  !!!!', meaning: 'Priority. ! = P3 (low), !! = P2 (medium), !!! = P1 (high), !!!! = P0 (critical). Or use the Priority dropdown.' },
+  { token: 'tomorrow · next Monday · Friday 5pm', meaning: 'Due date. Any natural English date. Or use the Date dropdown.' },
+  { token: '#tag', meaning: 'Tags. Use as many as you want, anywhere in the sentence.' },
 ];
 
 export function ShortcutsModal() {
@@ -97,7 +97,7 @@ export function ShortcutsModal() {
                   Quick-add syntax
                 </div>
                 <div className="text-xs text-text-secondary mb-2 leading-relaxed">
-                  Type a task normally, or use any of these — they're all optional, mix and match.
+                  You can ignore all of this and use the buttons below the input. But if you like typing fast, these shortcuts inside the task text are picked up automatically.
                 </div>
                 <div className="space-y-2">
                   {SYNTAX.map((s) => (
@@ -112,10 +112,10 @@ export function ShortcutsModal() {
                 <div className="mt-3 p-2.5 rounded-md bg-bg-elevated border border-border-subtle">
                   <div className="text-[10px] uppercase tracking-wider text-text-muted mb-1">Example</div>
                   <code className="text-xs font-mono text-text-primary block">
-                    bug Login fails on Safari tomorrow !! #frontend
+                    request Reset password for finance team tomorrow !! #access
                   </code>
                   <div className="text-[11px] text-text-muted mt-1.5 leading-relaxed">
-                    → Type: Bug · Title: "Login fails on Safari" · Due: tomorrow · Priority: P2 · Tag: #frontend
+                    → Type: Service Request · Title: "Reset password for finance team" · Due: tomorrow · Priority: P2 · Tag: #access
                   </div>
                 </div>
               </div>

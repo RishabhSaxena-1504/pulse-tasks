@@ -1,11 +1,11 @@
 import { Command } from 'cmdk';
 import { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { List, LayoutGrid, BarChart3, Bug, Siren, Sparkles, Wrench, Focus, CheckSquare, Zap } from 'lucide-react';
+import { List, LayoutGrid, BarChart3, LifeBuoy, Siren, Sparkles, Wrench, Focus, CheckSquare, Zap } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import type { Priority } from '../lib/types';
 
-const TYPE_ICON = { bug: Bug, incident: Siren, feature: Sparkles, maintenance: Wrench } as const;
+const TYPE_ICON = { bug: LifeBuoy, incident: Siren, feature: Sparkles, maintenance: Wrench } as const;
 
 export function CommandPalette() {
   const open = useStore((s) => s.paletteOpen);

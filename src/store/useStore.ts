@@ -37,11 +37,11 @@ const seedTasks = (): Task[] => {
     },
     {
       id: 'seed-4',
-      title: 'Date picker overlaps modal on Safari',
+      title: 'Provision developer laptop for new hire (Marketing)',
       type: 'bug',
       priority: 'p2',
       status: 'backlog',
-      tags: ['frontend'],
+      tags: ['onboarding'],
       createdAt: now,
     },
     {
@@ -85,6 +85,9 @@ interface StoreState {
   setShortcutsOpen: (open: boolean) => void;
   setPaletteOpen: (open: boolean) => void;
   markOnboarded: () => void;
+
+  hasDemoTasks: () => boolean;
+  clearDemoTasks: () => number;
 
   recordCompletionForStreak: () => void;
 }
@@ -169,6 +172,14 @@ export const useStore = create<StoreState>()(
       setPaletteOpen: (open) => set({ paletteOpen: open }),
       markOnboarded: () =>
         set((s) => ({ settings: { ...s.settings, hasOnboarded: true } })),
+
+      hasDemoTasks: () => get().tasks.some((t) => t.id.startsWith('seed-')),
+
+      clearDemoTasks: () => {
+        const before = get().tasks.length;
+        set((s) => ({ tasks: s.tasks.filter((t) => !t.id.startsWith('seed-')) }));
+        return before - get().tasks.length;
+      },
 
       recordCompletionForStreak: () => {
         const today = todayKey();

@@ -12,14 +12,14 @@ import {
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { motion } from 'framer-motion';
-import { Bug, Siren, Sparkles, Wrench } from 'lucide-react';
+import { LifeBuoy, Siren, Sparkles, Wrench } from 'lucide-react';
 import clsx from 'clsx';
 import type { Status, Task } from '../lib/types';
-import { STATUS_META } from '../lib/types';
+import { STATUS_META, TYPE_META } from '../lib/types';
 import { useStore } from '../store/useStore';
 
 const COLUMNS: Status[] = ['backlog', 'in_progress', 'review', 'done'];
-const TYPE_ICON = { bug: Bug, incident: Siren, feature: Sparkles, maintenance: Wrench } as const;
+const TYPE_ICON = { bug: LifeBuoy, incident: Siren, feature: Sparkles, maintenance: Wrench } as const;
 
 function Card({ task }: { task: Task }) {
   const TypeIcon = TYPE_ICON[task.type];
@@ -52,7 +52,7 @@ function Card({ task }: { task: Task }) {
             task.type === 'maintenance' && 'text-type-maintenance'
           )}
         />
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">{task.type}</span>
+        <span className="text-[10px] uppercase tracking-wider text-text-muted">{TYPE_META[task.type].label}</span>
         <div className="flex-1" />
         <span
           className={clsx(
