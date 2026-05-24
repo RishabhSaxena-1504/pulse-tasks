@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { LifeBuoy, Siren, Sparkles, Wrench, Trash2, Focus, Calendar } from 'lucide-react';
+import { LifeBuoy, Siren, Sparkles, Wrench, Workflow, Trash2, Focus, Calendar } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 import clsx from 'clsx';
@@ -7,7 +7,7 @@ import type { Task } from '../lib/types';
 import { PRIORITY_META } from '../lib/types';
 import { useStore } from '../store/useStore';
 
-const TYPE_ICON = { bug: LifeBuoy, incident: Siren, feature: Sparkles, maintenance: Wrench } as const;
+const TYPE_ICON = { bug: LifeBuoy, incident: Siren, change: Workflow, feature: Sparkles, maintenance: Wrench } as const;
 
 function fireConfetti() {
   confetti({
@@ -99,6 +99,7 @@ export function TaskRow({ task, index }: { task: Task; index: number }) {
           'shrink-0',
           task.type === 'bug' && 'text-type-bug',
           task.type === 'incident' && 'text-type-incident',
+          task.type === 'change' && 'text-type-change',
           task.type === 'feature' && 'text-type-feature',
           task.type === 'maintenance' && 'text-type-maintenance',
           isDone && 'opacity-40'
@@ -109,10 +110,9 @@ export function TaskRow({ task, index }: { task: Task; index: number }) {
       <span
         className={clsx(
           'shrink-0 w-1.5 h-1.5 rounded-full',
-          task.priority === 'p0' && 'bg-priority-p0',
-          task.priority === 'p1' && 'bg-priority-p1',
-          task.priority === 'p2' && 'bg-priority-p2',
-          task.priority === 'p3' && 'bg-priority-p3'
+          task.priority === 'high' && 'bg-priority-high',
+          task.priority === 'moderate' && 'bg-priority-moderate',
+          task.priority === 'low' && 'bg-priority-low'
         )}
         title={PRIORITY_META[task.priority].label}
       />

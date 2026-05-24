@@ -11,7 +11,7 @@ function groupByStatus(tasks: Task[]) {
     { key: 'in_progress', label: 'In Progress', items: [] },
     { key: 'backlog', label: 'Backlog', items: [] },
     { key: 'review', label: 'In Review', items: [] },
-    { key: 'done', label: 'Done', items: [] },
+    { key: 'done', label: 'Resolved', items: [] },
   ];
   for (const t of tasks) {
     if (t.type === 'incident' && t.status !== 'done') groups[0].items.push(t);

@@ -29,14 +29,14 @@ export default {
         type: {
           bug: '#ef4444',
           incident: '#f97316',
+          change: '#a855f7',
           feature: '#3b82f6',
           maintenance: '#10b981',
         },
         priority: {
-          p0: '#ef4444',
-          p1: '#f97316',
-          p2: '#eab308',
-          p3: '#71717a',
+          high: '#ef4444',
+          moderate: '#f59e0b',
+          low: '#71717a',
         },
       },
       fontFamily: {

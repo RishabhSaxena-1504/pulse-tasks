@@ -1,11 +1,11 @@
 import { Command } from 'cmdk';
 import { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { List, LayoutGrid, BarChart3, LifeBuoy, Siren, Sparkles, Wrench, Focus, CheckSquare, Zap } from 'lucide-react';
+import { List, LayoutGrid, BarChart3, LifeBuoy, Siren, Sparkles, Wrench, Workflow, Focus, CheckSquare, Zap } from 'lucide-react';
 import { useStore } from '../store/useStore';
-import type { Priority } from '../lib/types';
+import { PRIORITY_META, PRIORITY_ORDER } from '../lib/types';
 
-const TYPE_ICON = { bug: LifeBuoy, incident: Siren, feature: Sparkles, maintenance: Wrench } as const;
+const TYPE_ICON = { bug: LifeBuoy, incident: Siren, change: Workflow, feature: Sparkles, maintenance: Wrench } as const;
 
 export function CommandPalette() {
   const open = useStore((s) => s.paletteOpen);
@@ -84,11 +84,11 @@ export function CommandPalette() {
                 </Command.Group>
 
                 <Command.Group heading="Actions">
-                  {(['p0', 'p1', 'p2', 'p3'] as Priority[]).map((p) => (
+                  {PRIORITY_ORDER.map((p) => (
                     <PaletteItem
                       key={p}
                       icon={<Zap size={14} />}
-                      label={`Set selected priority to ${p.toUpperCase()}`}
+                      label={`Set next open task to ${PRIORITY_META[p].label}`}
                       keywords={['priority', p]}
                       onSelect={() => {
                         const first = openTasks[0];

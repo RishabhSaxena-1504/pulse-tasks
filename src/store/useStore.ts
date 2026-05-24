@@ -12,7 +12,7 @@ const seedTasks = (): Task[] => {
       title: 'Investigate elevated 5xx rate on payments service',
       description: 'Spike started 14:02 UTC. Correlation with last deploy.',
       type: 'incident',
-      priority: 'p0',
+      priority: 'high',
       status: 'in_progress',
       tags: ['platform', 'payments'],
       createdAt: now,
@@ -21,40 +21,57 @@ const seedTasks = (): Task[] => {
       id: 'seed-2',
       title: 'Patch CVE-2026-1144 on staging fleet',
       type: 'maintenance',
-      priority: 'p1',
+      priority: 'high',
       status: 'backlog',
       tags: ['security'],
       createdAt: now,
     },
     {
       id: 'seed-3',
+      title: 'Migrate database to Postgres 17 (planned window Sat 02:00 UTC)',
+      type: 'change',
+      priority: 'moderate',
+      status: 'review',
+      tags: ['database', 'cab-approved'],
+      createdAt: now,
+    },
+    {
+      id: 'seed-4',
       title: 'Add SSO login for the analytics dashboard',
       type: 'feature',
-      priority: 'p2',
+      priority: 'moderate',
       status: 'review',
       tags: ['auth'],
       createdAt: now,
     },
     {
-      id: 'seed-4',
+      id: 'seed-5',
       title: 'Provision developer laptop for new hire (Marketing)',
       type: 'bug',
-      priority: 'p2',
+      priority: 'moderate',
       status: 'backlog',
       tags: ['onboarding'],
       createdAt: now,
     },
     {
-      id: 'seed-5',
+      id: 'seed-6',
       title: 'Rotate quarterly access keys for CI runners',
       type: 'maintenance',
-      priority: 'p3',
+      priority: 'low',
       status: 'done',
       tags: ['devops'],
       createdAt: now,
       completedAt: now,
     },
   ];
+};
+
+// Migration: old p0/p1/p2/p3 priority IDs -> new high/moderate/low
+const PRIORITY_MIGRATION: Record<string, string> = {
+  p0: 'high',
+  p1: 'high',
+  p2: 'moderate',
+  p3: 'low',
 };
 
 interface View {
@@ -204,6 +221,19 @@ export const useStore = create<StoreState>()(
         });
       },
     }),
-    { name: 'pulse-tasks-v1' }
+    {
+      name: 'pulse-tasks-v1',
+      version: 2,
+      migrate: (persistedState: any, version: number) => {
+        if (!persistedState) return persistedState;
+        if (version < 2 && Array.isArray(persistedState.tasks)) {
+          persistedState.tasks = persistedState.tasks.map((t: any) => ({
+            ...t,
+            priority: PRIORITY_MIGRATION[t.priority] ?? t.priority ?? 'moderate',
+          }));
+        }
+        return persistedState;
+      },
+    }
   )
 );

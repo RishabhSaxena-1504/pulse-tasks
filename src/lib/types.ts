@@ -1,5 +1,5 @@
-export type TaskType = 'bug' | 'incident' | 'feature' | 'maintenance';
-export type Priority = 'p0' | 'p1' | 'p2' | 'p3';
+export type TaskType = 'bug' | 'incident' | 'change' | 'feature' | 'maintenance';
+export type Priority = 'high' | 'moderate' | 'low';
 export type Status = 'backlog' | 'in_progress' | 'review' | 'done';
 
 export interface Task {
@@ -26,22 +26,24 @@ export interface Settings {
 export const TYPE_META: Record<TaskType, { label: string; color: string; icon: string }> = {
   bug: { label: 'Service Request', color: 'text-type-bug', icon: 'LifeBuoy' },
   incident: { label: 'Incident', color: 'text-type-incident', icon: 'Siren' },
+  change: { label: 'Change Request', color: 'text-type-change', icon: 'Workflow' },
   feature: { label: 'New Feature', color: 'text-type-feature', icon: 'Sparkles' },
   maintenance: { label: 'Maintenance', color: 'text-type-maintenance', icon: 'Wrench' },
 };
 
-export const TYPE_ORDER: TaskType[] = ['incident', 'bug', 'feature', 'maintenance'];
+export const TYPE_ORDER: TaskType[] = ['incident', 'bug', 'change', 'feature', 'maintenance'];
 
 export const PRIORITY_META: Record<Priority, { label: string; color: string }> = {
-  p0: { label: 'P0 · Critical', color: 'text-priority-p0' },
-  p1: { label: 'P1 · High', color: 'text-priority-p1' },
-  p2: { label: 'P2 · Medium', color: 'text-priority-p2' },
-  p3: { label: 'P3 · Low', color: 'text-priority-p3' },
+  high: { label: 'High Priority', color: 'text-priority-high' },
+  moderate: { label: 'Moderate Priority', color: 'text-priority-moderate' },
+  low: { label: 'Low Priority', color: 'text-priority-low' },
 };
+
+export const PRIORITY_ORDER: Priority[] = ['high', 'moderate', 'low'];
 
 export const STATUS_META: Record<Status, { label: string }> = {
   backlog: { label: 'Backlog' },
   in_progress: { label: 'In Progress' },
   review: { label: 'In Review' },
-  done: { label: 'Done' },
+  done: { label: 'Resolved' },
 };

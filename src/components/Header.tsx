@@ -6,15 +6,15 @@ const TYPES: { value: TaskType | 'all'; label: string }[] = [
   { value: 'all', label: 'All types' },
   { value: 'incident', label: 'Incident' },
   { value: 'bug', label: 'Service Request' },
+  { value: 'change', label: 'Change Request' },
   { value: 'feature', label: 'New Feature' },
   { value: 'maintenance', label: 'Maintenance' },
 ];
 const PRIORITIES: { value: Priority | 'all'; label: string }[] = [
   { value: 'all', label: 'All priorities' },
-  { value: 'p0', label: 'P0' },
-  { value: 'p1', label: 'P1' },
-  { value: 'p2', label: 'P2' },
-  { value: 'p3', label: 'P3' },
+  { value: 'high', label: 'High' },
+  { value: 'moderate', label: 'Moderate' },
+  { value: 'low', label: 'Low' },
 ];
 
 export function Header() {

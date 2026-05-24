@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Flame, CheckCircle2, Clock, AlertOctagon, Sparkles } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import type { TaskType } from '../lib/types';
+import { TYPE_META } from '../lib/types';
 import clsx from 'clsx';
 
 function pastDays(n: number): string[] {
@@ -26,7 +27,7 @@ export function StatsView() {
     const counts = days.map((d) => settings.completionsByDate[d] ?? 0);
     const max = Math.max(1, ...counts);
 
-    const byType: Record<TaskType, number> = { bug: 0, incident: 0, feature: 0, maintenance: 0 };
+    const byType: Record<TaskType, number> = { bug: 0, incident: 0, change: 0, feature: 0, maintenance: 0 };
     for (const t of tasks) byType[t.type]++;
 
     return {
@@ -101,7 +102,7 @@ export function StatsView() {
             const pct = stats.total ? (v / stats.total) * 100 : 0;
             return (
               <div key={type} className="flex items-center gap-3">
-                <div className="w-24 text-xs text-text-secondary capitalize">{type}</div>
+                <div className="w-28 text-xs text-text-secondary">{TYPE_META[type].label}</div>
                 <div className="flex-1 h-1.5 bg-bg-elevated rounded-full overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
@@ -111,6 +112,7 @@ export function StatsView() {
                       'h-full rounded-full',
                       type === 'bug' && 'bg-type-bug',
                       type === 'incident' && 'bg-type-incident',
+                      type === 'change' && 'bg-type-change',
                       type === 'feature' && 'bg-type-feature',
                       type === 'maintenance' && 'bg-type-maintenance'
                     )}

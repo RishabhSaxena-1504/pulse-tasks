@@ -10,10 +10,10 @@ export interface ParsedTask {
 }
 
 const PRIORITY_TOKENS: Record<string, Priority> = {
-  '!!!!': 'p0',
-  '!!!': 'p1',
-  '!!': 'p2',
-  '!': 'p3',
+  '!!!!': 'high',
+  '!!!': 'high',
+  '!!': 'moderate',
+  '!': 'low',
 };
 
 const TYPE_KEYWORDS: Record<string, TaskType> = {
@@ -28,6 +28,10 @@ const TYPE_KEYWORDS: Record<string, TaskType> = {
   incident: 'incident',
   sev: 'incident',
   outage: 'incident',
+  // Change Request
+  change: 'change',
+  modify: 'change',
+  crq: 'change',
   // New Feature
   new: 'feature',
   feature: 'feature',

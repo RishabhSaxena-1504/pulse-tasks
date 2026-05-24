@@ -12,14 +12,14 @@ import {
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { motion } from 'framer-motion';
-import { LifeBuoy, Siren, Sparkles, Wrench } from 'lucide-react';
+import { LifeBuoy, Siren, Sparkles, Wrench, Workflow } from 'lucide-react';
 import clsx from 'clsx';
 import type { Status, Task } from '../lib/types';
 import { STATUS_META, TYPE_META } from '../lib/types';
 import { useStore } from '../store/useStore';
 
 const COLUMNS: Status[] = ['backlog', 'in_progress', 'review', 'done'];
-const TYPE_ICON = { bug: LifeBuoy, incident: Siren, feature: Sparkles, maintenance: Wrench } as const;
+const TYPE_ICON = { bug: LifeBuoy, incident: Siren, change: Workflow, feature: Sparkles, maintenance: Wrench } as const;
 
 function Card({ task }: { task: Task }) {
   const TypeIcon = TYPE_ICON[task.type];
@@ -48,6 +48,7 @@ function Card({ task }: { task: Task }) {
           className={clsx(
             task.type === 'bug' && 'text-type-bug',
             task.type === 'incident' && 'text-type-incident',
+            task.type === 'change' && 'text-type-change',
             task.type === 'feature' && 'text-type-feature',
             task.type === 'maintenance' && 'text-type-maintenance'
           )}
@@ -57,10 +58,9 @@ function Card({ task }: { task: Task }) {
         <span
           className={clsx(
             'w-1.5 h-1.5 rounded-full',
-            task.priority === 'p0' && 'bg-priority-p0',
-            task.priority === 'p1' && 'bg-priority-p1',
-            task.priority === 'p2' && 'bg-priority-p2',
-            task.priority === 'p3' && 'bg-priority-p3'
+            task.priority === 'high' && 'bg-priority-high',
+            task.priority === 'moderate' && 'bg-priority-moderate',
+            task.priority === 'low' && 'bg-priority-low'
           )}
         />
       </div>

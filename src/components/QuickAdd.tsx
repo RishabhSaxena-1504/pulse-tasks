@@ -9,6 +9,7 @@ import {
   Siren,
   Sparkles,
   Wrench,
+  Workflow,
   ChevronDown,
   Check,
   X,
@@ -17,11 +18,10 @@ import clsx from 'clsx';
 import { toast } from 'sonner';
 import { parseInput } from '../lib/parse';
 import { useStore } from '../store/useStore';
-import { PRIORITY_META, TYPE_META, TYPE_ORDER } from '../lib/types';
+import { PRIORITY_META, PRIORITY_ORDER, TYPE_META, TYPE_ORDER } from '../lib/types';
 import type { TaskType, Priority } from '../lib/types';
 
-const TYPE_ICON = { bug: LifeBuoy, incident: Siren, feature: Sparkles, maintenance: Wrench } as const;
-const PRIORITY_ORDER: Priority[] = ['p0', 'p1', 'p2', 'p3'];
+const TYPE_ICON = { bug: LifeBuoy, incident: Siren, change: Workflow, feature: Sparkles, maintenance: Wrench } as const;
 
 const DATE_PRESETS: { label: string; value: () => Date | null }[] = [
   { label: 'No due date', value: () => null },
@@ -151,7 +151,7 @@ export function QuickAdd() {
   // Parse the raw input to fill defaults / show preview chips
   const parsed = value.trim() ? parseInput(value) : null;
   const effectiveType: TaskType = manualType ?? parsed?.type ?? 'feature';
-  const effectivePriority: Priority = manualPriority ?? parsed?.priority ?? 'p2';
+  const effectivePriority: Priority = manualPriority ?? parsed?.priority ?? 'moderate';
   const effectiveDate: Date | null =
     manualDate ?? (parsed?.dueDate ? new Date(parsed.dueDate) : null);
   const effectiveTags = [...new Set([...(parsed?.tags ?? []), ...tags])];
@@ -225,9 +225,10 @@ export function QuickAdd() {
         </div>
 
         {/* Selector row */}
-        <div className="flex flex-wrap items-center gap-1.5 mt-2 px-0.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2.5 px-0.5">
           {/* Type selector */}
-          <div className="relative">
+          <div className="relative flex items-center gap-1.5">
+            <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold">Type</span>
             <SelectorButton
               onClick={() => setOpenMenu(openMenu === 'type' ? null : 'type')}
               active={!!manualType}
@@ -237,6 +238,7 @@ export function QuickAdd() {
                 className={clsx(
                   effectiveType === 'bug' && 'text-type-bug',
                   effectiveType === 'incident' && 'text-type-incident',
+                  effectiveType === 'change' && 'text-type-change',
                   effectiveType === 'feature' && 'text-type-feature',
                   effectiveType === 'maintenance' && 'text-type-maintenance'
                 )}
@@ -262,6 +264,7 @@ export function QuickAdd() {
                         className={clsx(
                           t === 'bug' && 'text-type-bug',
                           t === 'incident' && 'text-type-incident',
+                          t === 'change' && 'text-type-change',
                           t === 'feature' && 'text-type-feature',
                           t === 'maintenance' && 'text-type-maintenance'
                         )}
@@ -275,7 +278,8 @@ export function QuickAdd() {
           </div>
 
           {/* Priority selector */}
-          <div className="relative">
+          <div className="relative flex items-center gap-1.5">
+            <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold">Priority</span>
             <SelectorButton
               onClick={() =>
                 setOpenMenu(openMenu === 'priority' ? null : 'priority')
@@ -303,10 +307,9 @@ export function QuickAdd() {
                     <span
                       className={clsx(
                         'w-1.5 h-1.5 rounded-full',
-                        p === 'p0' && 'bg-priority-p0',
-                        p === 'p1' && 'bg-priority-p1',
-                        p === 'p2' && 'bg-priority-p2',
-                        p === 'p3' && 'bg-priority-p3'
+                        p === 'high' && 'bg-priority-high',
+                        p === 'moderate' && 'bg-priority-moderate',
+                        p === 'low' && 'bg-priority-low'
                       )}
                     />
                     {PRIORITY_META[p].label}
@@ -317,7 +320,8 @@ export function QuickAdd() {
           </div>
 
           {/* Date selector */}
-          <div className="relative">
+          <div className="relative flex items-center gap-1.5">
+            <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold">Due</span>
             <SelectorButton
               onClick={() => setOpenMenu(openMenu === 'date' ? null : 'date')}
               active={!!manualDate}
