@@ -1,0 +1,198 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import type { Task, Settings, Status, Priority, TaskType } from '../lib/types';
+
+const todayKey = () => new Date().toISOString().slice(0, 10);
+
+const seedTasks = (): Task[] => {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'seed-1',
+      title: 'Investigate elevated 5xx rate on payments service',
+      description: 'Spike started 14:02 UTC. Correlation with last deploy.',
+      type: 'incident',
+      priority: 'p0',
+      status: 'in_progress',
+      tags: ['platform', 'payments'],
+      createdAt: now,
+    },
+    {
+      id: 'seed-2',
+      title: 'Patch CVE-2026-1144 on staging fleet',
+      type: 'maintenance',
+      priority: 'p1',
+      status: 'backlog',
+      tags: ['security'],
+      createdAt: now,
+    },
+    {
+      id: 'seed-3',
+      title: 'Add SSO login for the analytics dashboard',
+      type: 'feature',
+      priority: 'p2',
+      status: 'review',
+      tags: ['auth'],
+      createdAt: now,
+    },
+    {
+      id: 'seed-4',
+      title: 'Date picker overlaps modal on Safari',
+      type: 'bug',
+      priority: 'p2',
+      status: 'backlog',
+      tags: ['frontend'],
+      createdAt: now,
+    },
+    {
+      id: 'seed-5',
+      title: 'Rotate quarterly access keys for CI runners',
+      type: 'maintenance',
+      priority: 'p3',
+      status: 'done',
+      tags: ['devops'],
+      createdAt: now,
+      completedAt: now,
+    },
+  ];
+};
+
+interface View {
+  mode: 'list' | 'board' | 'stats';
+  filterType: TaskType | 'all';
+  filterPriority: Priority | 'all';
+  search: string;
+}
+
+interface StoreState {
+  tasks: Task[];
+  settings: Settings;
+  view: View;
+  focusTaskId: string | null;
+  shortcutsOpen: boolean;
+  paletteOpen: boolean;
+
+  addTask: (t: Omit<Task, 'id' | 'createdAt' | 'status' | 'tags'> & Partial<Pick<Task, 'status' | 'tags'>>) => Task;
+  updateTask: (id: string, patch: Partial<Task>) => void;
+  deleteTask: (id: string) => Task | undefined;
+  restoreTask: (t: Task) => void;
+  toggleComplete: (id: string) => { wasCompleted: boolean } | null;
+  setStatus: (id: string, status: Status) => void;
+  setPriority: (id: string, priority: Priority) => void;
+
+  setView: (v: Partial<View>) => void;
+  setFocusTask: (id: string | null) => void;
+  setShortcutsOpen: (open: boolean) => void;
+  setPaletteOpen: (open: boolean) => void;
+  markOnboarded: () => void;
+
+  recordCompletionForStreak: () => void;
+}
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+export const useStore = create<StoreState>()(
+  persist(
+    (set, get) => ({
+      tasks: seedTasks(),
+      settings: {
+        hasOnboarded: false,
+        streak: 0,
+        completionsByDate: {},
+      },
+      view: { mode: 'list', filterType: 'all', filterPriority: 'all', search: '' },
+      focusTaskId: null,
+      shortcutsOpen: false,
+      paletteOpen: false,
+
+      addTask: (input) => {
+        const t: Task = {
+          id: uid(),
+          createdAt: new Date().toISOString(),
+          status: input.status ?? 'backlog',
+          tags: input.tags ?? [],
+          ...input,
+        } as Task;
+        set((s) => ({ tasks: [t, ...s.tasks] }));
+        return t;
+      },
+
+      updateTask: (id, patch) =>
+        set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) })),
+
+      deleteTask: (id) => {
+        const t = get().tasks.find((x) => x.id === id);
+        set((s) => ({ tasks: s.tasks.filter((x) => x.id !== id) }));
+        return t;
+      },
+
+      restoreTask: (t) => set((s) => ({ tasks: [t, ...s.tasks] })),
+
+      toggleComplete: (id) => {
+        const t = get().tasks.find((x) => x.id === id);
+        if (!t) return null;
+        const willComplete = t.status !== 'done';
+        set((s) => ({
+          tasks: s.tasks.map((x) =>
+            x.id === id
+              ? {
+                  ...x,
+                  status: willComplete ? 'done' : 'backlog',
+                  completedAt: willComplete ? new Date().toISOString() : undefined,
+                }
+              : x
+          ),
+        }));
+        if (willComplete) get().recordCompletionForStreak();
+        return { wasCompleted: willComplete };
+      },
+
+      setStatus: (id, status) =>
+        set((s) => ({
+          tasks: s.tasks.map((t) =>
+            t.id === id
+              ? {
+                  ...t,
+                  status,
+                  completedAt: status === 'done' ? new Date().toISOString() : undefined,
+                }
+              : t
+          ),
+        })),
+
+      setPriority: (id, priority) =>
+        set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, priority } : t)) })),
+
+      setView: (v) => set((s) => ({ view: { ...s.view, ...v } })),
+      setFocusTask: (id) => set({ focusTaskId: id }),
+      setShortcutsOpen: (open) => set({ shortcutsOpen: open }),
+      setPaletteOpen: (open) => set({ paletteOpen: open }),
+      markOnboarded: () =>
+        set((s) => ({ settings: { ...s.settings, hasOnboarded: true } })),
+
+      recordCompletionForStreak: () => {
+        const today = todayKey();
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        const { settings } = get();
+        const todayCount = (settings.completionsByDate[today] ?? 0) + 1;
+        let streak = settings.streak;
+        if (settings.lastCompletionDate === today) {
+          // Already counted today, streak doesn't change
+        } else if (settings.lastCompletionDate === yesterday) {
+          streak += 1;
+        } else {
+          streak = 1;
+        }
+        set({
+          settings: {
+            ...settings,
+            streak,
+            lastCompletionDate: today,
+            completionsByDate: { ...settings.completionsByDate, [today]: todayCount },
+          },
+        });
+      },
+    }),
+    { name: 'pulse-tasks-v1' }
+  )
+);
