@@ -9,3 +9,5 @@ dist-ssr
 
 # Personal docs — not for the public repo
 *.docx
+
+.vercel

@@ -72,7 +72,7 @@ export function QuickAdd() {
                 inputRef.current?.blur();
               }
             }}
-            placeholder="Add a task...  try: bug Login fails on Safari tomorrow !! #frontend"
+            placeholder='Add a task. Just type — or sprinkle in #tags, !priority, dates. (Press ? for syntax)'
             className="flex-1 bg-transparent text-sm focus:outline-none placeholder:text-text-muted"
           />
           <span className="kbd shrink-0">↵</span>

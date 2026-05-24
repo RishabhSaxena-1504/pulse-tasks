@@ -29,6 +29,13 @@ const GROUPS = [
   },
 ];
 
+const SYNTAX = [
+  { token: 'bug / fix / incident / outage / feature / patch / upgrade / rotate', meaning: 'Task type (first word). Defaults to Feature.' },
+  { token: '!  !!  !!!  !!!!', meaning: 'Priority. ! = P3 (low), !! = P2 (medium), !!! = P1 (high), !!!! = P0 (critical).' },
+  { token: 'tomorrow · next Monday · Friday 5pm', meaning: 'Due date. Any natural English date.' },
+  { token: '#tag', meaning: 'Tags. Use as many as you want.' },
+];
+
 export function ShortcutsModal() {
   const open = useStore((s) => s.shortcutsOpen);
   const setOpen = useStore((s) => s.setShortcutsOpen);
@@ -50,10 +57,10 @@ export function ShortcutsModal() {
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-bg-surface border border-border rounded-xl shadow-2xl"
+            className="w-full max-w-lg bg-bg-surface border border-border rounded-xl shadow-2xl max-h-[85vh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle">
-              <div className="text-sm font-semibold">Keyboard Shortcuts</div>
+            <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle sticky top-0 bg-bg-surface z-10">
+              <div className="text-sm font-semibold">Cheatsheet</div>
               <button
                 onClick={() => setOpen(false)}
                 className="p-1 rounded text-text-muted hover:text-text-primary hover:bg-bg-hover"
@@ -61,7 +68,7 @@ export function ShortcutsModal() {
                 <X size={14} />
               </button>
             </div>
-            <div className="p-4 space-y-4">
+            <div className="p-4 space-y-5">
               {GROUPS.map((g) => (
                 <div key={g.label}>
                   <div className="text-[10px] uppercase tracking-wider text-text-muted mb-2">
@@ -84,6 +91,46 @@ export function ShortcutsModal() {
                   </div>
                 </div>
               ))}
+
+              <div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted mb-2">
+                  Quick-add syntax
+                </div>
+                <div className="text-xs text-text-secondary mb-2 leading-relaxed">
+                  Type a task normally, or use any of these — they're all optional, mix and match.
+                </div>
+                <div className="space-y-2">
+                  {SYNTAX.map((s) => (
+                    <div key={s.token} className="flex flex-col gap-1 py-1">
+                      <code className="text-[11px] font-mono text-accent bg-bg-elevated px-1.5 py-0.5 rounded self-start">
+                        {s.token}
+                      </code>
+                      <span className="text-xs text-text-secondary leading-relaxed">{s.meaning}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 p-2.5 rounded-md bg-bg-elevated border border-border-subtle">
+                  <div className="text-[10px] uppercase tracking-wider text-text-muted mb-1">Example</div>
+                  <code className="text-xs font-mono text-text-primary block">
+                    bug Login fails on Safari tomorrow !! #frontend
+                  </code>
+                  <div className="text-[11px] text-text-muted mt-1.5 leading-relaxed">
+                    → Type: Bug · Title: "Login fails on Safari" · Due: tomorrow · Priority: P2 · Tag: #frontend
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div className="text-[10px] uppercase tracking-wider text-text-muted mb-2">
+                  Mouse / hover tips
+                </div>
+                <div className="space-y-1.5 text-sm text-text-secondary">
+                  <div>• Hover a task to reveal Focus and Delete buttons.</div>
+                  <div>• Click the circle to complete (with confetti).</div>
+                  <div>• On Board view, drag any card between columns.</div>
+                  <div>• Every delete/complete shows an Undo toast for ~5 seconds.</div>
+                </div>
+              </div>
             </div>
           </motion.div>
         </motion.div>
