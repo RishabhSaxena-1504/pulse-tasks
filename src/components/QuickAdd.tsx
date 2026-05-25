@@ -150,7 +150,7 @@ export function QuickAdd() {
 
   // Parse the raw input to fill defaults / show preview chips
   const parsed = value.trim() ? parseInput(value) : null;
-  const effectiveType: TaskType = manualType ?? parsed?.type ?? 'feature';
+  const effectiveType: TaskType = manualType ?? parsed?.type ?? 'incident';
   const effectivePriority: Priority = manualPriority ?? parsed?.priority ?? 'moderate';
   const effectiveDate: Date | null =
     manualDate ?? (parsed?.dueDate ? new Date(parsed.dueDate) : null);
@@ -185,50 +185,13 @@ export function QuickAdd() {
     d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 
   return (
-    <div className="px-6 pb-5 pt-2 border-t border-border-subtle bg-bg-base/80 backdrop-blur-xl">
+    <div className="px-6 pb-5 pt-3 border-t border-border-subtle bg-bg-base/80 backdrop-blur-xl">
       <div className="max-w-6xl mx-auto">
-        {/* Input row */}
-        <div
-          className={clsx(
-            'flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-bg-surface border transition-all',
-            focused
-              ? 'border-accent/50 shadow-[0_0_0_3px] shadow-accent/10'
-              : 'border-border-subtle'
-          )}
-        >
-          <Plus
-            size={16}
-            className={clsx(
-              'shrink-0 transition-colors',
-              focused ? 'text-accent' : 'text-text-muted'
-            )}
-          />
-          <input
-            ref={inputRef}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                submit();
-              } else if (e.key === 'Escape') {
-                reset();
-                inputRef.current?.blur();
-              }
-            }}
-            placeholder="What needs doing?"
-            className="flex-1 bg-transparent text-sm focus:outline-none placeholder:text-text-muted"
-          />
-          <span className="kbd shrink-0">↵</span>
-        </div>
-
-        {/* Selector row */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2.5 px-0.5">
+        {/* Selector row (above the input for prominence) */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-2.5 px-0.5">
           {/* Type selector */}
           <div className="relative flex items-center gap-1.5">
-            <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold">Type</span>
+            <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold">Select task type</span>
             <SelectorButton
               onClick={() => setOpenMenu(openMenu === 'type' ? null : 'type')}
               active={!!manualType}
@@ -279,7 +242,7 @@ export function QuickAdd() {
 
           {/* Priority selector */}
           <div className="relative flex items-center gap-1.5">
-            <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold">Priority</span>
+            <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold">Select priority</span>
             <SelectorButton
               onClick={() =>
                 setOpenMenu(openMenu === 'priority' ? null : 'priority')
@@ -321,7 +284,7 @@ export function QuickAdd() {
 
           {/* Date selector */}
           <div className="relative flex items-center gap-1.5">
-            <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold">Due</span>
+            <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold">Select due date</span>
             <SelectorButton
               onClick={() => setOpenMenu(openMenu === 'date' ? null : 'date')}
               active={!!manualDate}
@@ -378,6 +341,43 @@ export function QuickAdd() {
               <X size={11} /> Clear
             </button>
           )}
+        </div>
+
+        {/* Input row */}
+        <div
+          className={clsx(
+            'flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-bg-surface border transition-all',
+            focused
+              ? 'border-accent/50 shadow-[0_0_0_3px] shadow-accent/10'
+              : 'border-border-subtle'
+          )}
+        >
+          <Plus
+            size={16}
+            className={clsx(
+              'shrink-0 transition-colors',
+              focused ? 'text-accent' : 'text-text-muted'
+            )}
+          />
+          <input
+            ref={inputRef}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                submit();
+              } else if (e.key === 'Escape') {
+                reset();
+                inputRef.current?.blur();
+              }
+            }}
+            placeholder="What needs doing?"
+            className="flex-1 bg-transparent text-sm focus:outline-none placeholder:text-text-muted"
+          />
+          <span className="kbd shrink-0">↵</span>
         </div>
       </div>
     </div>
