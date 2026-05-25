@@ -11,6 +11,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { FocusMode } from './components/FocusMode';
 import { Onboarding } from './components/Onboarding';
 import { ShortcutsModal } from './components/ShortcutsModal';
+import { TaskDetailPanel } from './components/TaskDetailPanel';
 import { useStore } from './store/useStore';
 import { useShortcuts } from './hooks/useShortcuts';
 
@@ -40,7 +41,7 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
-              className="p-6 max-w-6xl mx-auto"
+              className="p-4 md:p-6 max-w-6xl mx-auto"
             >
               {view === 'list' && <ListView />}
               {view === 'board' && <BoardView />}
@@ -53,6 +54,7 @@ export default function App() {
 
       <CommandPalette />
       <ShortcutsModal />
+      <TaskDetailPanel />
       {focusId && <FocusMode />}
       {!hasOnboarded && <Onboarding />}
 

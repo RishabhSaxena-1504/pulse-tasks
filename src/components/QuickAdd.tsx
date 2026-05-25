@@ -185,7 +185,7 @@ export function QuickAdd() {
     d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 
   return (
-    <div className="px-6 pb-5 pt-3 border-t border-border-subtle bg-bg-base/80 backdrop-blur-xl">
+    <div className="px-4 md:px-6 pb-4 md:pb-5 pt-3 border-t border-border-subtle bg-bg-base/80 backdrop-blur-xl">
       <div className="max-w-6xl mx-auto">
         {/* Selector row (above the input for prominence) */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-2.5 px-0.5">

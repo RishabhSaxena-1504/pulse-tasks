@@ -1,13 +1,32 @@
 import { motion } from 'framer-motion';
-import { LifeBuoy, Siren, Sparkles, Wrench, Workflow, Trash2, Focus, Calendar } from 'lucide-react';
+import {
+  LifeBuoy,
+  Siren,
+  Sparkles,
+  Wrench,
+  Workflow,
+  Trash2,
+  Focus,
+  Calendar,
+  ListChecks,
+  AlarmClock,
+} from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 import clsx from 'clsx';
 import type { Task } from '../lib/types';
 import { PRIORITY_META } from '../lib/types';
 import { useStore } from '../store/useStore';
+import { formatRelativeCompact, getSlaStatus, isOverdue } from '../lib/time';
+import { useNow } from '../hooks/useNow';
 
-const TYPE_ICON = { bug: LifeBuoy, incident: Siren, change: Workflow, feature: Sparkles, maintenance: Wrench } as const;
+const TYPE_ICON = {
+  bug: LifeBuoy,
+  incident: Siren,
+  change: Workflow,
+  feature: Sparkles,
+  maintenance: Wrench,
+} as const;
 
 function fireConfetti() {
   confetti({
@@ -26,11 +45,26 @@ export function TaskRow({ task, index }: { task: Task; index: number }) {
   const deleteTask = useStore((s) => s.deleteTask);
   const restoreTask = useStore((s) => s.restoreTask);
   const setFocusTask = useStore((s) => s.setFocusTask);
+  const setSelected = useStore((s) => s.setSelectedTask);
+  const now = useNow(30_000);
 
   const TypeIcon = TYPE_ICON[task.type];
   const isDone = task.status === 'done';
 
-  const handleToggle = () => {
+  const subtasks = task.subtasks ?? [];
+  const subDone = subtasks.filter((st) => st.done).length;
+  const hasSubtasks = subtasks.length > 0;
+
+  const slaActive = !!task.slaStartedAt && !!task.slaDurationMinutes;
+  const sla =
+    slaActive && task.slaStartedAt && task.slaDurationMinutes
+      ? getSlaStatus(task.slaStartedAt, task.slaDurationMinutes, now)
+      : null;
+
+  const overdue = !isDone && isOverdue(task.dueDate, now);
+
+  const handleToggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
     const result = toggleComplete(task.id);
     if (result?.wasCompleted) {
       fireConfetti();
@@ -57,6 +91,7 @@ export function TaskRow({ task, index }: { task: Task; index: number }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: 40, transition: { duration: 0.18 } }}
       transition={{ duration: 0.22, delay: Math.min(index * 0.02, 0.15), ease: 'easeOut' }}
+      onClick={() => setSelected(task.id)}
       className={clsx(
         'group relative flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-colors',
         'hover:bg-bg-hover/60 cursor-pointer',
@@ -117,18 +152,24 @@ export function TaskRow({ task, index }: { task: Task; index: number }) {
         title={PRIORITY_META[task.priority].label}
       />
 
-      {/* Title */}
+      {/* Title + metadata */}
       <div className="flex-1 min-w-0">
         <div
           className={clsx(
-            'strike-line text-sm leading-tight',
+            'strike-line text-sm leading-tight truncate',
             isDone ? 'text-text-muted is-done' : 'text-text-primary'
           )}
         >
           {task.title}
         </div>
-        {task.tags.length > 0 && (
-          <div className="flex gap-1 mt-1 flex-wrap">
+        {(task.tags.length > 0 || hasSubtasks) && (
+          <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+            {hasSubtasks && (
+              <span className="inline-flex items-center gap-1 text-[10px] text-text-muted bg-bg-elevated px-1.5 py-0.5 rounded">
+                <ListChecks size={9} />
+                {subDone}/{subtasks.length}
+              </span>
+            )}
             {task.tags.map((tag) => (
               <span
                 key={tag}
@@ -141,14 +182,32 @@ export function TaskRow({ task, index }: { task: Task; index: number }) {
         )}
       </div>
 
+      {/* SLA badge */}
+      {sla && (
+        <div
+          className={clsx(
+            'hidden sm:inline-flex items-center gap-1 text-[11px] shrink-0 px-1.5 py-0.5 rounded',
+            sla.level === 'safe' && 'text-emerald-300 bg-emerald-500/10',
+            sla.level === 'warn' && 'text-amber-300 bg-amber-500/10',
+            sla.level === 'breach' && 'text-priority-high bg-priority-high/10'
+          )}
+          title="SLA timer"
+        >
+          <AlarmClock size={10} />
+          {sla.text.replace(' left', '').replace('SLA breached ', '−').replace(' ago', '')}
+        </div>
+      )}
+
       {/* Due date */}
       {task.dueDate && (
-        <div className="hidden sm:flex items-center gap-1 text-[11px] text-text-muted shrink-0">
+        <div
+          className={clsx(
+            'hidden sm:flex items-center gap-1 text-[11px] shrink-0',
+            overdue ? 'text-priority-high' : 'text-text-muted'
+          )}
+        >
           <Calendar size={11} />
-          {new Date(task.dueDate).toLocaleDateString(undefined, {
-            month: 'short',
-            day: 'numeric',
-          })}
+          {formatRelativeCompact(task.dueDate, now)}
         </div>
       )}
 
@@ -166,7 +225,7 @@ export function TaskRow({ task, index }: { task: Task; index: number }) {
         </button>
         <button
           onClick={handleDelete}
-          className="p-1 rounded hover:bg-bg-elevated text-text-muted hover:text-priority-p0"
+          className="p-1 rounded hover:bg-bg-elevated text-text-muted hover:text-priority-high"
           title="Delete"
         >
           <Trash2 size={13} />

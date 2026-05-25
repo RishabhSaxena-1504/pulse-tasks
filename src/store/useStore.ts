@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Task, Settings, Status, Priority, TaskType } from '../lib/types';
+import type { Task, Settings, Status, Priority, TaskType, Subtask } from '../lib/types';
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
 
@@ -25,6 +25,12 @@ const seedTasks = (): Task[] => {
       status: 'backlog',
       tags: ['security'],
       createdAt: now,
+      subtasks: [
+        { id: 'sub-2a', title: 'Run dependency audit', done: true },
+        { id: 'sub-2b', title: 'Apply patch on staging', done: false },
+        { id: 'sub-2c', title: 'Smoke test critical paths', done: false },
+        { id: 'sub-2d', title: 'Schedule production rollout', done: false },
+      ],
     },
     {
       id: 'seed-3',
@@ -88,6 +94,8 @@ interface StoreState {
   focusTaskId: string | null;
   shortcutsOpen: boolean;
   paletteOpen: boolean;
+  selectedTaskId: string | null;
+  mobileSidebarOpen: boolean;
 
   addTask: (t: Omit<Task, 'id' | 'createdAt' | 'status' | 'tags'> & Partial<Pick<Task, 'status' | 'tags'>>) => Task;
   updateTask: (id: string, patch: Partial<Task>) => void;
@@ -97,8 +105,20 @@ interface StoreState {
   setStatus: (id: string, status: Status) => void;
   setPriority: (id: string, priority: Priority) => void;
 
+  // Subtasks
+  addSubtask: (taskId: string, title: string) => void;
+  toggleSubtask: (taskId: string, subtaskId: string) => void;
+  removeSubtask: (taskId: string, subtaskId: string) => void;
+  updateSubtask: (taskId: string, subtaskId: string, title: string) => void;
+
+  // SLA
+  startSla: (taskId: string, durationMinutes: number) => void;
+  clearSla: (taskId: string) => void;
+
   setView: (v: Partial<View>) => void;
   setFocusTask: (id: string | null) => void;
+  setSelectedTask: (id: string | null) => void;
+  setMobileSidebarOpen: (open: boolean) => void;
   setShortcutsOpen: (open: boolean) => void;
   setPaletteOpen: (open: boolean) => void;
   markOnboarded: () => void;
@@ -124,6 +144,8 @@ export const useStore = create<StoreState>()(
       focusTaskId: null,
       shortcutsOpen: false,
       paletteOpen: false,
+      selectedTaskId: null,
+      mobileSidebarOpen: false,
 
       addTask: (input) => {
         const t: Task = {
@@ -183,8 +205,72 @@ export const useStore = create<StoreState>()(
       setPriority: (id, priority) =>
         set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, priority } : t)) })),
 
+      addSubtask: (taskId, title) =>
+        set((s) => ({
+          tasks: s.tasks.map((t) =>
+            t.id === taskId
+              ? { ...t, subtasks: [...(t.subtasks ?? []), { id: uid(), title, done: false }] }
+              : t
+          ),
+        })),
+
+      toggleSubtask: (taskId, subtaskId) =>
+        set((s) => ({
+          tasks: s.tasks.map((t) =>
+            t.id === taskId
+              ? {
+                  ...t,
+                  subtasks: (t.subtasks ?? []).map((st) =>
+                    st.id === subtaskId ? { ...st, done: !st.done } : st
+                  ),
+                }
+              : t
+          ),
+        })),
+
+      removeSubtask: (taskId, subtaskId) =>
+        set((s) => ({
+          tasks: s.tasks.map((t) =>
+            t.id === taskId
+              ? { ...t, subtasks: (t.subtasks ?? []).filter((st) => st.id !== subtaskId) }
+              : t
+          ),
+        })),
+
+      updateSubtask: (taskId, subtaskId, title) =>
+        set((s) => ({
+          tasks: s.tasks.map((t) =>
+            t.id === taskId
+              ? {
+                  ...t,
+                  subtasks: (t.subtasks ?? []).map((st) =>
+                    st.id === subtaskId ? { ...st, title } : st
+                  ),
+                }
+              : t
+          ),
+        })),
+
+      startSla: (taskId, durationMinutes) =>
+        set((s) => ({
+          tasks: s.tasks.map((t) =>
+            t.id === taskId
+              ? { ...t, slaStartedAt: new Date().toISOString(), slaDurationMinutes: durationMinutes }
+              : t
+          ),
+        })),
+
+      clearSla: (taskId) =>
+        set((s) => ({
+          tasks: s.tasks.map((t) =>
+            t.id === taskId ? { ...t, slaStartedAt: undefined, slaDurationMinutes: undefined } : t
+          ),
+        })),
+
       setView: (v) => set((s) => ({ view: { ...s.view, ...v } })),
       setFocusTask: (id) => set({ focusTaskId: id }),
+      setSelectedTask: (id) => set({ selectedTaskId: id }),
+      setMobileSidebarOpen: (open) => set({ mobileSidebarOpen: open }),
       setShortcutsOpen: (open) => set({ shortcutsOpen: open }),
       setPaletteOpen: (open) => set({ paletteOpen: open }),
       markOnboarded: () =>
@@ -223,13 +309,19 @@ export const useStore = create<StoreState>()(
     }),
     {
       name: 'pulse-tasks-v1',
-      version: 2,
+      version: 3,
       migrate: (persistedState: any, version: number) => {
         if (!persistedState) return persistedState;
         if (version < 2 && Array.isArray(persistedState.tasks)) {
           persistedState.tasks = persistedState.tasks.map((t: any) => ({
             ...t,
             priority: PRIORITY_MIGRATION[t.priority] ?? t.priority ?? 'moderate',
+          }));
+        }
+        if (version < 3 && Array.isArray(persistedState.tasks)) {
+          persistedState.tasks = persistedState.tasks.map((t: any) => ({
+            ...t,
+            subtasks: Array.isArray(t.subtasks) ? t.subtasks : [],
           }));
         }
         return persistedState;

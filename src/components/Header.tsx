@@ -1,4 +1,4 @@
-import { Search, Filter } from 'lucide-react';
+import { Search, Filter, Menu } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import type { Priority, TaskType } from '../lib/types';
 
@@ -22,6 +22,7 @@ export function Header() {
   const setView = useStore((s) => s.setView);
   const total = useStore((s) => s.tasks.length);
   const open = useStore((s) => s.tasks.filter((t) => t.status !== 'done').length);
+  const setMobileSidebarOpen = useStore((s) => s.setMobileSidebarOpen);
 
   const titleMap: Record<typeof view.mode, string> = {
     list: 'Inbox',
@@ -30,10 +31,19 @@ export function Header() {
   } as const;
 
   return (
-    <header className="h-14 border-b border-border-subtle px-6 flex items-center gap-4 shrink-0 bg-bg-base/60 backdrop-blur-xl">
-      <div className="flex items-baseline gap-3">
-        <h1 className="text-base font-semibold tracking-tight">{titleMap[view.mode]}</h1>
-        <span className="text-xs text-text-muted">
+    <header className="h-14 border-b border-border-subtle px-4 md:px-6 flex items-center gap-2 md:gap-4 shrink-0 bg-bg-base/60 backdrop-blur-xl">
+      {/* Hamburger (mobile only) */}
+      <button
+        onClick={() => setMobileSidebarOpen(true)}
+        className="md:hidden p-1.5 -ml-1 rounded text-text-secondary hover:text-text-primary hover:bg-bg-hover"
+        aria-label="Open menu"
+      >
+        <Menu size={18} />
+      </button>
+
+      <div className="flex items-baseline gap-2 md:gap-3 min-w-0">
+        <h1 className="text-base font-semibold tracking-tight truncate">{titleMap[view.mode]}</h1>
+        <span className="hidden sm:inline text-xs text-text-muted shrink-0">
           {open} open · {total} total
         </span>
       </div>
@@ -45,12 +55,12 @@ export function Header() {
         <input
           value={view.search}
           onChange={(e) => setView({ search: e.target.value })}
-          placeholder="Search tasks..."
-          className="bg-bg-surface border border-border-subtle text-sm rounded-md pl-8 pr-3 py-1.5 w-56 focus-ring placeholder:text-text-muted"
+          placeholder="Search..."
+          className="bg-bg-surface border border-border-subtle text-sm rounded-md pl-8 pr-3 py-1.5 w-32 sm:w-56 focus-ring placeholder:text-text-muted"
         />
       </div>
 
-      <div className="flex items-center gap-1.5 text-xs">
+      <div className="hidden md:flex items-center gap-1.5 text-xs">
         <Filter size={12} className="text-text-muted" />
         <select
           value={view.filterType}
