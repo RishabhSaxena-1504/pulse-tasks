@@ -93,9 +93,11 @@ export function TaskRow({ task, index }: { task: Task; index: number }) {
       transition={{ duration: 0.22, delay: Math.min(index * 0.02, 0.15), ease: 'easeOut' }}
       onClick={() => setSelected(task.id)}
       className={clsx(
-        'group relative flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-colors',
+        'group relative flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-all',
         'hover:bg-bg-hover/60 cursor-pointer',
-        isDone ? 'border-border-subtle bg-bg-surface/30' : 'border-border-subtle bg-bg-surface/50'
+        isDone
+          ? 'border-border-subtle bg-bg-surface/20 opacity-60 hover:opacity-90'
+          : 'border-border-subtle bg-bg-surface/50'
       )}
     >
       {/* Checkbox */}
@@ -156,8 +158,8 @@ export function TaskRow({ task, index }: { task: Task; index: number }) {
       <div className="flex-1 min-w-0">
         <div
           className={clsx(
-            'strike-line text-sm leading-tight truncate',
-            isDone ? 'text-text-muted is-done' : 'text-text-primary'
+            'text-sm leading-tight truncate',
+            isDone ? 'text-text-muted' : 'text-text-primary'
           )}
         >
           {task.title}
@@ -211,8 +213,8 @@ export function TaskRow({ task, index }: { task: Task; index: number }) {
         </div>
       )}
 
-      {/* Hover actions */}
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* Hover actions — desktop only; on mobile tap opens the detail panel */}
+      <div className="hidden md:flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
         <button
           onClick={(e) => {
             e.stopPropagation();

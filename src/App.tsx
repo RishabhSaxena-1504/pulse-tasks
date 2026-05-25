@@ -49,7 +49,7 @@ export default function App() {
             </motion.div>
           </AnimatePresence>
         </div>
-        <QuickAdd />
+        {view === 'list' && <QuickAdd />}
       </main>
 
       <CommandPalette />
