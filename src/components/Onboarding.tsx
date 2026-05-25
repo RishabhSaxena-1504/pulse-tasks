@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Command, Zap, Focus, BarChart3, ArrowRight, ArrowLeft, Check } from 'lucide-react';
+import { Command, Zap, Focus, BarChart3, ArrowRight, ArrowLeft, Check, Sparkles } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
 interface Step {
@@ -20,7 +20,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'Adding a task is one line.',
-    copy: "Type what needs doing in the box at the bottom and hit Enter. Pick the type, priority, and due date from the buttons just below — no syntax to memorize.",
+    copy: "At the bottom of the screen you'll find selectors for task type, priority, and due date — pick the values you want, then type the task title in the input directly below them and hit Enter. No syntax to memorize.",
     hint: { keys: ['↵'], label: 'to add' },
     icon: Zap,
     accent: 'from-blue-500 to-cyan-500',
@@ -37,6 +37,12 @@ const STEPS: Step[] = [
     hint: { keys: ['F'], label: 'try it later' },
     icon: Focus,
     accent: 'from-orange-500 to-rose-500',
+  },
+  {
+    title: 'Sample data is preloaded.',
+    copy: "We've seeded the board with a handful of representative tasks so the interface isn't empty on your first visit. Whenever you're ready to use Pulse for your own work, open the sidebar and click \"Clear sample data\" — it removes every demo task in one tap and the button disappears.",
+    icon: Sparkles,
+    accent: 'from-amber-500 to-orange-500',
   },
   {
     title: "You're ready. Now go ship.",
